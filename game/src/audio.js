@@ -1,0 +1,9 @@
+export class Audio{
+ constructor(){this.ctx=null;this.muted=false;this.fireClock=0;}
+ unlock(){if(!this.ctx){const A=globalThis.AudioContext||globalThis.webkitAudioContext;if(A)this.ctx=new A();}this.ctx?.resume();}
+ tone(freq,duration=.12,type='sine',gain=.08,slide=0){if(!this.ctx||this.muted)return;const t=this.ctx.currentTime,o=this.ctx.createOscillator(),v=this.ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,freq+slide),t+duration);v.gain.setValueAtTime(gain,t);v.gain.exponentialRampToValueAtTime(.001,t+duration);o.connect(v).connect(this.ctx.destination);o.start(t);o.stop(t+duration);}
+ noise(duration,gain,frequency){if(!this.ctx||this.muted)return;const ctx=this.ctx,b=ctx.createBuffer(1,ctx.sampleRate*duration,ctx.sampleRate),data=b.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length);const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),v=ctx.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=frequency;v.gain.value=gain;s.connect(f).connect(v).connect(ctx.destination);s.start();}
+ play(name){if(name==='chop'){this.tone(180,.12,'triangle',.15,-110);this.noise(.07,.12,850);}if(name==='pickup')this.tone(650,.12,'sine',.06,350);if(name==='bite'){this.noise(.25,.18,450);this.tone(100,.22,'sawtooth',.07,-60);}if(name==='wolf')this.tone(85,.6,'sawtooth',.025,-35);if(name==='craft'){this.tone(420,.16,'triangle');setTimeout(()=>this.tone(680,.2,'triangle'),120);}if(name==='win')[330,440,550,660,880].forEach((f,i)=>setTimeout(()=>this.tone(f,.65,'triangle',.1),i*170));if(name==='lose')[240,190,140,75].forEach((f,i)=>setTimeout(()=>this.tone(f,.7,'triangle',.09),i*220));}
+ update(dt,near){this.fireClock-=dt;if(this.fireClock<=0){this.fireClock=.14+Math.random()*.3;if(near)this.noise(.06,.025,1300);}}
+ toggle(){this.muted=!this.muted;return this.muted;}
+}
