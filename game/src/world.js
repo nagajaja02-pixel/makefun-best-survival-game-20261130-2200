@@ -1,3 +1,4 @@
+import {FACILITIES,facilityPoint} from './facilities.js';
 import {WORLD,rng,dist} from './config.js';
 export const RESOURCES={
  tree:{key:'wood',label:'CHOP TREE',duration:1.35,stock:6,regrow:180,solid:true},
@@ -13,7 +14,7 @@ export function inPool(w,x,y){return w.pools.some(p=>Math.hypot((x-p.x)/p.rx,(y-
 export function createWorld(seed){
  const r=rng(seed),camp={x:1400,y:1460,lit:true,wet:0},lake={x:1810,y:1050,rx:235,ry:155},shrine={x:905,y:930};
  const coastPhase=r()*Math.PI*2;
- const world={seed,coastPhase,camp,lake,shrine,nodes:[],grass:[],coast:[],clouds:[],shelter:false,pyre:false,pyreLit:false,rain:false,weatherTime:55,rng:r};
+ const world={seed,coastPhase,camp,lake,shrine,facilities:[],stash:{},nodes:[],grass:[],coast:[],clouds:[],shelter:false,pyre:false,pyreLit:false,rain:false,weatherTime:55,rng:r};
  for(let i=0;i<96;i++){let a=i/96*Math.PI*2,rad=1+.035*Math.sin(a*7+coastPhase)+.025*Math.cos(a*11-coastPhase);world.coast.push({x:1400+Math.cos(a)*1260*rad,y:1400+Math.sin(a)*1180*rad});}
  // Four contiguous inland quadrants; the lake never reaches a dividing corridor.
  world.divideX=1530+r()*90;world.divideY=1200+r()*65;
@@ -48,6 +49,8 @@ export function createWorld(seed){
  [['tree',1240,1380],['tree',1160,1510],['tree',1550,1310],['tree',1600,1540],['rock',1515,1565],['rock',1285,1640],['bush',1310,1515],['bush',1590,1645],['tree',1080,1310],['tree',1730,1490],['tree',1690,1750],['tree',1190,1760]].forEach(v=>add(...v));
  for(let i=0;i<3800;i++){let x=r()*WORLD,y=r()*WORLD;if(onLand(world,x,y))world.grass.push({x,y,v:r(),s:r(),region:regionAt(world,x,y).id});}
  for(let i=0;i<9;i++)world.clouds.push({x:r()*WORLD,y:r()*WORLD,s:90+r()*180});
+ // Reserve the five fixed building footprints, including their approaches.
+ world.nodes=world.nodes.filter(n=>Object.keys(FACILITIES).every(k=>dist(n,facilityPoint(world,k))>82));
  return world;
 }
 export function onLand(w,x,y,margin=0){const nx=(x-1400)/1260,ny=(y-1400)/1180,a=Math.atan2(ny,nx);const edge=1+.035*Math.sin(a*7+w.coastPhase)+.025*Math.cos(a*11-w.coastPhase);return Math.hypot(nx,ny)<edge-(margin+12)/1180&&!inLake(w,x,y,margin?12:0);}

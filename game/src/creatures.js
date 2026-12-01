@@ -3,10 +3,10 @@ import {onLand,inPool,regionAt} from './world.js';
 import {hurt} from './player.js';
 // The historical wolves list holds the whole family, including fading corpses.
 export const ENEMIES={
- wolf:{name:'Wolf',hp:65,speed:76,detect:310,damage:13,reach:40,wind:.3,recover:1.5,loot:{food:1},color:'#a7b5a1'},
- boar:{name:'Wild Boar',hp:80,speed:56,detect:205,damage:18,reach:175,wind:.65,recover:2,region:'forest',loot:{food:2},color:'#c59967'},
- bear:{name:'Highland Bear',hp:170,speed:44,detect:235,damage:32,reach:64,wind:.8,recover:2.3,region:'highlands',loot:{food:3,iron:1},color:'#bb885b'},
- alpha:{name:'Alpha Wolf',hp:200,speed:88,detect:390,damage:21,reach:49,wind:.45,recover:1.7,region:'forest',boss:true,loot:{food:3,wood:4},color:'#e0d7b3'},
+ wolf:{name:'Wolf',hp:65,speed:76,detect:310,damage:13,reach:40,wind:.3,recover:1.5,loot:{food:1,hide:1},color:'#a7b5a1'},
+ boar:{name:'Wild Boar',hp:80,speed:56,detect:205,damage:18,reach:175,wind:.65,recover:2,region:'forest',loot:{food:2,hide:2},color:'#c59967'},
+ bear:{name:'Highland Bear',hp:170,speed:44,detect:235,damage:32,reach:64,wind:.8,recover:2.3,region:'highlands',loot:{food:3,iron:1,hide:3},color:'#bb885b'},
+ alpha:{name:'Alpha Wolf',hp:200,speed:88,detect:390,damage:21,reach:49,wind:.45,recover:1.7,region:'forest',boss:true,loot:{food:3,wood:4,hide:2},color:'#e0d7b3'},
  guardian:{name:'Ancient Guardian',hp:260,speed:32,detect:250,damage:35,reach:120,wind:1.3,recover:2.6,region:'ruins',boss:true,loot:{relics:4,stone:6},color:'#9fe0ca'}
 };
 const hunting=v=>['chase','windup','charge','retreat'].includes(v.state);
