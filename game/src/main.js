@@ -1,5 +1,5 @@
 import {DAY,CYCLE,phase,dist,rng} from './config.js';
-import {createWorld,updateWorld} from './world.js';
+import {createWorld,updateWorld,updateExploration} from './world.js';
 import {createPlayer,updatePlayer} from './player.js';
 import {updateCreatures} from './creatures.js';
 import {craft} from './crafting.js';
@@ -26,10 +26,10 @@ function commands(){g.uiClick=false;if(input.pressed.has('m'))audio.toggle();if(
  if(g.shot&&g.mode==='play'&&([...input.pressed].some(k=>['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','e'].includes(k))||input.joy||(input.click&&!g.uiClick)))g.shot=null;
 }
 let last=performance.now();function frame(now){const dt=Math.min(.04,(now-last)/1000);last=now;commands();g.anim+=dt;
- if(g.mode==='play'&&!g.paused&&!g.crafting&&!g.shot){const before=phase(g.time);g.time+=dt;const after=phase(g.time);if(after.night!==before.night){if(after.night){g.announce('NIGHT '+String(after.day).padStart(2,'0')+' — TEETH IN THE DARK','Stay warm. Stay fed. Stay in the light.');audio.play('wolf');}else g.announce('DAY '+String(after.day).padStart(2,'0')+' — STILL HERE',after.fullDays>=5?'Five days survived. Light the Signal Pyre.':'Another dawn. Another chance to get home.');}updateWorld(g,dt);updatePlayer(g,dt);if(g.mode==='play')updateCreatures(g,dt);const k=1-Math.exp(-dt*6);g.camera.x+=(g.player.x-g.camera.x)*k;g.camera.y+=(g.player.y-45-g.camera.y)*k;
+ if(g.mode==='play'&&!g.paused&&!g.crafting&&!g.shot){const before=phase(g.time);g.time+=dt;const after=phase(g.time);if(after.night!==before.night){if(after.night){g.announce('NIGHT '+String(after.day).padStart(2,'0')+' — TEETH IN THE DARK','Stay warm. Stay fed. Stay in the light.');audio.play('wolf');}else g.announce('DAY '+String(after.day).padStart(2,'0')+' — STILL HERE',after.fullDays>=5?'Five days survived. Light the Signal Pyre.':'Another dawn. Another chance to get home.');}updateWorld(g,dt);updatePlayer(g,dt);updateExploration(g,dt);if(g.mode==='play')updateCreatures(g,dt);const k=1-Math.exp(-dt*6);g.camera.x+=(g.player.x-g.camera.x)*k;g.camera.y+=(g.player.y-45-g.camera.y)*k;
  }
  if(!g.shot&&g.mode!=='title'&&!g.paused){for(const p of g.particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(!p.text)p.vy+=dt*50;}g.particles=g.particles.filter(p=>p.life>0);g.bannerTime=Math.max(0,g.bannerTime-dt);g.messageTime=Math.max(0,g.messageTime-dt);g.shake=Math.max(0,g.shake-dt*35);}
  audio.update(dt,g.mode!=='title'&&!g.paused&&g.world.camp.lit&&dist(g.player,g.world.camp)<230);drawWorld(g);if(g.mode==='title')titleScreen(g);else if(g.mode==='win'||g.mode==='dead')endingScreen(g,g.mode==='win');else{drawHUD(g);if(g.paused){g.buttons=[];pauseScreen(g);}}clearInput(input);requestAnimationFrame(frame);}
 // A read-only snapshot makes deterministic staging and automated play checks inspectable.
-globalThis.emberfall={snapshot:()=>({mode:g.mode,paused:g.paused,crafting:g.crafting,muted:audio.muted,seed:g.seed,time:g.time,phase:phase(g.time),player:{...g.player,target:g.player.target?.type},wolves:g.wolves.length,world:{shelter:g.world.shelter,pyre:g.world.pyre,pyreLit:g.world.pyreLit,nodes:g.world.nodes.length},shot:g.shot,errors:[]})};
+globalThis.emberfall={snapshot:()=>({mode:g.mode,paused:g.paused,crafting:g.crafting,muted:audio.muted,seed:g.seed,time:g.time,phase:phase(g.time),player:{...g.player,target:g.player.target?.type},wolves:g.wolves.length,enemies:g.wolves.map(v=>({kind:v.kind,x:v.x,y:v.y,hp:v.hp,maxHp:v.maxHp,state:v.state})),world:{shelter:g.world.shelter,pyre:g.world.pyre,pyreLit:g.world.pyreLit,nodes:g.world.nodes.length},shot:g.shot,errors:[]})};
 requestAnimationFrame(frame);

@@ -1,7 +1,7 @@
 export const WORLD=2800, DAY=90, NIGHT=45, CYCLE=DAY+NIGHT;
 export const COLORS={ink:'#172d2b',panel:'#192c2bed',edge:'#73816a',paper:'#ecdfb4',muted:'#a8b197',gold:'#efbd62',red:'#d47765',green:'#8eaf70',blue:'#83b3ac'};
 export const RECIPES=[
-{id:'axe',name:'Flint axe',sub:'Chop twice as fast',cost:{wood:5,stone:3},key:'1'},
+{id:'axe',name:'Flint axe',sub:'Chop faster. Strike harder.',cost:{wood:5,stone:3},key:'1'},
 {id:'torch',name:'Pitch torch',sub:'Warmth. Light. Safer nights.',cost:{wood:4,stone:1},key:'2'},
 {id:'shelter',name:'Rain shelter',sub:'Rest, heal & protect your fire',cost:{wood:14,stone:5},key:'3'},
 {id:'food',name:'Roasted berries',sub:'3 berries → 48 hunger',cost:{berries:3},key:'4'},
