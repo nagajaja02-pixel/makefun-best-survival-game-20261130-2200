@@ -1,3 +1,4 @@
+import {startEffect} from './survival.js';
 import {FACILITIES,facilityPoint} from './facilities.js';
 import {WORLD,rng,dist} from './config.js';
 export const RESOURCES={
@@ -59,7 +60,7 @@ export function solid(w,x,y){return !onLand(w,x,y,24)||w.nodes.some(n=>n.stock>0
 export function nearest(w,p){let best=null,d=87;for(const n of w.nodes){const nd=dist(n,p);if(n.stock>0&&nd<d){best=n;d=nd;}}return best;}
 export function updateWorld(g,dt){const w=g.world;w.weatherTime-=dt;if(w.weatherTime<=0){w.rain=!w.rain;w.weatherTime=w.rain?22+w.rng()*17:55+w.rng()*65;if(w.rain)g.announce('RAIN ON THE WIND','A roof keeps your fire alive');}if(w.rain&&w.camp.lit&&!w.shelter){w.camp.wet+=dt;if(w.camp.wet>18){w.camp.lit=false;g.toast('The rain doused your fire. E nearby to relight.');}}else w.camp.wet=Math.max(0,w.camp.wet-dt*2);for(const n of w.nodes)if(n.stock<=0){n.regrow+=dt;if(n.regrow>RESOURCES[n.type].regrow){n.stock=n.max;n.regrow=0;}}for(const c of w.clouds){c.x+=dt*8;if(c.x>WORLD+300)c.x=-300;}}
 
-// Called after movement so pool damage ends on the very frame the player leaves.
+// Exposure begins after movement; poison persists on dry ground.
 export function updateExploration(g,dt){
  const w=g.world,p=g.player;
  w.currentRegion=regionAt(w,p.x,p.y);w.discoveredRegions??=new Set();w.discoveryQueue??=[];
@@ -69,5 +70,5 @@ export function updateExploration(g,dt){
  w.discoveryTime=Math.max(0,(w.discoveryTime||0)-dt);
  if(!w.discoveryTime&&w.discoveryQueue.length){const d=w.discoveryQueue.shift();w.discovery={name:d.name,detail:Object.entries(d.reward).map(([k,n])=>'+'+n+' '+k).join(' · ')};w.discoveryTime=4;}
  const toxic=inPool(w,p.x,p.y);w.poolExposure=toxic?(w.poolExposure||0)+dt:0;w.poolWarning=toxic;
- if(w.poolExposure>2){p.hp=Math.max(0,p.hp-dt*3);if(p.hp<=0)g.finish(false);}
+ if(w.poolExposure>2)startEffect(g,'poison',20,'Stagnant swamp water caused poison. Leave the pool; V or tap Antidote to cure. Craft it at camp.');
 }

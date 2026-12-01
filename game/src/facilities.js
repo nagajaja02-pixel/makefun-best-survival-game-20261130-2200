@@ -21,5 +21,5 @@ export function interactFacility(g,f){if(f.kind==='furnace'){if(!hasFacility(g,'
  else if(f.kind==='repairStation')repair(g,f);
  else if(f.kind==='chest'){g.storage=true;g.storagePage=0;}
  else{g.crafting=true;g.craftCategory=f.kind==='cookingStation'?'Food':'Tools';g.craftPage=0;}}
-export const STASH_KEYS=['wood','stone','berries','food','herbs','medicine','iron','relics','hide','ingots','arrows','heartyMeal','berryStew'];
+export const STASH_KEYS=['bandage','antidote','herbalRemedy','wood','stone','berries','food','herbs','medicine','iron','relics','hide','ingots','arrows','heartyMeal','berryStew'];
 export function transfer(g,key,withdraw){const f=nearFacility(g);if(!g.storage||f?.kind!=='chest'||!STASH_KEYS.includes(key))return;const from=withdraw?g.world.stash:g.player.inv,to=withdraw?g.player.inv:g.world.stash,n=Math.min(10,from[key]||0);if(!n){g.toast('No '+resourceName(key)+' to '+(withdraw?'withdraw.':'deposit.'));return;}from[key]-=n;to[key]=(to[key]||0)+n;g.audio.play('pickup');g.toast((withdraw?'Withdrew ':'Stored ')+n+' '+resourceName(key)+'.');}

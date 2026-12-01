@@ -21,11 +21,14 @@ export const RECIPES=[
 {id:'cookingStation',name:'Cooking Station',category:'Camp',tier:2,sub:'A hearth for hearty meals and berry stews.',cost:{wood:9,stone:6},requires:['workbench'],facility:true},
 {id:'chest',name:'Storage Chest',category:'Camp',tier:2,sub:'Store resources safely; E opens your stash.',cost:{wood:12,stone:2},requires:['workbench'],facility:true},
 {id:'repairStation',name:'Repair Station',category:'Camp',tier:2,sub:'E repairs equipped gear for 2 wood + 2 stone.',cost:{wood:10,stone:8,ingots:2},requires:['workbench'],facility:true},
-{id:'heartyMeal',name:'Hearty Meal',category:'Food',tier:2,sub:'A cooked feast · restores 80 hunger.',cost:{food:1,herbs:2},requires:['workbench','cookingStation']},
-{id:'berryStew',name:'Berry Stew',category:'Food',tier:2,sub:'Slow-cooked berries · restores 68 hunger.',cost:{berries:5,herbs:1},requires:['workbench','cookingStation']},
+{id:'heartyMeal',name:'Hearty Meal',category:'Food',tier:2,sub:'A cooked feast · 80 hunger · stamina & warmth for 60s.',cost:{food:1,herbs:2},requires:['workbench','cookingStation']},
+{id:'berryStew',name:'Berry Stew',category:'Food',tier:2,sub:'Slow-cooked berries · 68 hunger · warming for 60s.',cost:{berries:5,herbs:1},requires:['workbench','cookingStation']},
+{id:'bandage',name:'Bandage',category:'Food',tier:1,sub:'Stops bleeding · B or tap Bandage.',cost:{herbs:2},campOnly:true},
+{id:'antidote',name:'Antidote',category:'Food',tier:1,sub:'Cures swamp poison · V or tap Antidote.',cost:{herbs:2,medicine:1},campOnly:true},
+{id:'herbalRemedy',name:'Herbal Remedy',category:'Food',tier:1,sub:'Heals 30 health over 10s · H or tap Remedy.',cost:{herbs:2,medicine:1},campOnly:true},
 {id:'ingots',name:'Smelt Iron Ingot',category:'Tools',tier:2,sub:'Refine raw iron for the forge.',cost:{iron:2,wood:1},requires:['workbench','furnace']}
 ];
-export const RESOURCE_NAMES={iron:'iron ore',ingots:'iron ingots',relics:'relic shards',hide:'hide',arrows:'arrows',heartyMeal:'hearty meals',berryStew:'berry stew'};
+export const RESOURCE_NAMES={bandage:'bandages',antidote:'antidotes',herbalRemedy:'herbal remedies',medicine:'medicinal plants',iron:'iron ore',ingots:'iron ingots',relics:'relic shards',hide:'hide',arrows:'arrows',heartyMeal:'hearty meals',berryStew:'berry stew'};
 export const resourceName=k=>RESOURCE_NAMES[k]||k;
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);

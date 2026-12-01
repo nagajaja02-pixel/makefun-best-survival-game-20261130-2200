@@ -38,8 +38,8 @@ export function updateCreatures(g,dt){const p=g.player,w=g.world,ph=phase(g.time
  if(fleeing){if(hunting(v))hunters--;v.state='flee';move(g,v,v.x-(fear||p).x,v.y-(fear||p).y,95,dt);continue;}
  if(v.state==='flee'){v.state='idle';v.timer=0;}
  if(v.kind==='alpha'&&v.howl<=0&&d<450){g.audio.play('howl');g.float(v.x,v.y-90,'PACK HOWL','#e8ddbc');v.howl=12;for(const wolf of g.wolves)if(wolf.kind==='wolf'&&wolf.hp>0&&dist(v,wolf)<520)wolf.alert=8;}
- if(v.state==='windup'){if(v.timer<=0){if(v.kind==='boar'){v.state='charge';v.timer=.7;v.connected=false;}else{if(dist(v.kind==='guardian'?v.aim:v,p)<(v.kind==='guardian'?105:s.reach+14)){hurt(g,s.damage);if(s.damage>=30)g.shake=16;}if(v.kind==='guardian'){g.burst(v.aim.x,v.aim.y,22,s.color);g.shake=Math.max(g.shake,8);g.audio.play('slam');}v.state='retreat';v.timer=s.recover;}}continue;}
- if(v.state==='charge'){move(g,v,v.aim.x,v.aim.y,285,dt);if(!v.connected&&dist(v,p)<45){hurt(g,s.damage);v.connected=true;}if(v.timer<=0){v.state='retreat';v.timer=s.recover;}continue;}
+ if(v.state==='windup'){if(v.timer<=0){if(v.kind==='boar'){v.state='charge';v.timer=.7;v.connected=false;}else{if(dist(v.kind==='guardian'?v.aim:v,p)<(v.kind==='guardian'?105:s.reach+14)){hurt(g,s.damage,v.kind);if(s.damage>=30)g.shake=16;}if(v.kind==='guardian'){g.burst(v.aim.x,v.aim.y,22,s.color);g.shake=Math.max(g.shake,8);g.audio.play('slam');}v.state='retreat';v.timer=s.recover;}}continue;}
+ if(v.state==='charge'){move(g,v,v.aim.x,v.aim.y,285,dt);if(!v.connected&&dist(v,p)<45){hurt(g,s.damage,v.kind);v.connected=true;}if(v.timer<=0){v.state='retreat';v.timer=s.recover;}continue;}
  if(v.state==='retreat'){move(g,v,v.x-p.x,v.y-p.y,s.speed*.65,dt);if(v.timer<=0){v.state='chase';}continue;}
  if(v.state==='chase'){if(d>550||dist(v,v.home)>(v.kind==='guardian'?240:650)){v.state='idle';hunters--;v.timer=0;continue;}if(d<s.reach){v.state='windup';v.timer=s.wind;v.aim=v.kind==='boar'?{x:p.x-v.x,y:p.y-v.y}:{x:p.x,y:p.y};g.audio.play('growl');}else move(g,v,p.x-v.x,p.y-v.y,s.speed,dt);continue;}
  if((d<s.detect||v.alert>0)&&hunters<3){v.state='chase';hunters++;g.audio.play('growl');continue;}
