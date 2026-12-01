@@ -1,3 +1,4 @@
+import {sheltered,interactStructure} from './building.js';
 import {heavyHit,useMedicine,MEDICINES,cookedFood,cycleFood,eatFood,drink,updateSurvival} from './survival.js';
 import {clamp,dist,phase} from './config.js';
 import {solid,nearest,RESOURCES} from './world.js';
@@ -11,15 +12,16 @@ export function updatePlayer(g,dt){const p=g.player,i=g.input,w=g.world;p.invuln
  if(i.pressed.has('t')&&p.torch){p.torchOn=!p.torchOn;g.toast(p.torchOn?'Torch raised. Stay in the light.':'Torch stowed.');}
  let dx=(i.keys.has('d')||i.keys.has('arrowright')?1:0)-(i.keys.has('a')||i.keys.has('arrowleft')?1:0)+i.stick.x,dy=(i.keys.has('s')||i.keys.has('arrowdown')?1:0)-(i.keys.has('w')||i.keys.has('arrowup')?1:0)+i.stick.y;const mag=Math.hypot(dx,dy),moving=mag>.08,sprint=i.keys.has('shift')&&p.stamina>5&&moving;
  if(moving){dx/=Math.max(1,mag);dy/=Math.max(1,mag);const speed=sprint?217:135;const nx=p.x+dx*speed*dt,ny=p.y+dy*speed*dt;if(!solid(w,nx,p.y))p.x=nx;if(!solid(w,p.x,ny))p.y=ny;p.walk+=dt*(sprint?13:9);if(dx)p.face=Math.sign(dx);}
- const nearFire=dist(p,w.camp)<150&&w.camp.lit;const resting=w.shelter&&dist(p,{x:w.camp.x-105,y:w.camp.y-35})<86&&!moving;
+ const advancedRest=sheltered(w,p)&&!moving;const resting=advancedRest||w.shelter&&dist(p,{x:w.camp.x-105,y:w.camp.y-35})<86&&!moving;
  const survival=updateSurvival(g,dt),night=phase(g.time).night;
  p.hunger=clamp(p.hunger-dt*.20,0,100);p.thirst=clamp(p.thirst-dt*(.13+(sprint?.025:0)+(survival.hot?.02:0)),0,100);
- const recovery=resting?30:p.progress>0?-2:16;p.stamina=clamp(p.stamina+dt*((sprint?-24:recovery>0?recovery*survival.stamina:recovery)-survival.staminaLoss),0,100);
+ const recovery=advancedRest?38:resting?30:p.progress>0?-2:16;p.stamina=clamp(p.stamina+dt*((sprint?-24:recovery>0?recovery*survival.stamina:recovery)-survival.staminaLoss),0,100);
  p.warmth=clamp(p.warmth+dt*(survival.warm?12:survival.cold?-1.05*survival.warmthLoss:5),0,100);p.hp=clamp(p.hp+dt*survival.health,0,100);
- if(p.hunger===0)p.hp-=dt*2;if(p.thirst===0)p.hp-=dt*.6;if(p.warmth===0)p.hp-=dt*.6;if(resting&&p.hunger>15)p.hp=clamp(p.hp+dt*3.5,0,100);
+ if(p.hunger===0)p.hp-=dt*2;if(p.thirst===0)p.hp-=dt*.6;if(p.warmth===0)p.hp-=dt*.6;if(resting&&p.hunger>15)p.hp=clamp(p.hp+dt*(advancedRest?7:3.5),0,100);
  for(const item of MEDICINES)if(i.pressed.has(item.key))useMedicine(g,item.id);
  p.target=nearest(w,p);const acting=i.keys.has('e')||i.keys.has(' ')||i.action||(!i.touch&&i.pointer.down&&!g.uiClick);
- if(drink(g,dt,acting,moving))p.target=null;
+ if(interactStructure(g,dt,(i.keys.has('e')||i.action)&&!g.uiClick,moving))p.progress=0;
+ else if(drink(g,dt,acting,moving))p.target=null;
  else if(acting&&p.slot===2&&p.inv.berries>0&&g.eatCooldown<=0)eatFood(g,'berries');
  else if(acting&&p.slot===3&&(p.inv.food||p.inv.heartyMeal||p.inv.berryStew)&&g.eatCooldown<=0)eatFood(g,cookedFood(p));
  else if(acting&&p.slot===4&&p.torch&&i.pressed.has('e'))p.torchOn=!p.torchOn;

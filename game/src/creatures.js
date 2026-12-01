@@ -1,3 +1,4 @@
+import {buildingBlocks} from './building.js';
 import {dist,phase} from './config.js';
 import {onLand,inPool,regionAt} from './world.js';
 import {hurt} from './player.js';
@@ -10,7 +11,7 @@ export const ENEMIES={
  guardian:{name:'Ancient Guardian',hp:260,speed:32,detect:250,damage:35,reach:120,wind:1.3,recover:2.6,region:'ruins',boss:true,loot:{relics:4,stone:6},color:'#9fe0ca'}
 };
 const hunting=v=>['chase','windup','charge','retreat'].includes(v.state);
-export function safeEnemyPoint(w,x,y){return onLand(w,x,y,38)&&!inPool(w,x,y);}
+export function safeEnemyPoint(w,x,y){return onLand(w,x,y,38)&&!inPool(w,x,y)&&!buildingBlocks(w,x,y,26);}
 export function spawnEnemy(g,kind,x,y){const s=ENEMIES[kind];if(!s||g.wolves.length>=6||!safeEnemyPoint(g.world,x,y)||(!g.shot&&(dist({x,y},g.player)<240||(s.boss&&phase(g.time).fullDays<1)||(kind==='alpha'&&!phase(g.time).night)))||(s.region&&regionAt(g.world,x,y).id!==s.region))return null;
  const v={kind,x,y,hp:s.hp,maxHp:s.hp,home:{x,y},state:'idle',timer:1,walk:0,face:-1,howl:5,flash:0,kx:0,ky:0,noticed:false};g.wolves.push(v);if(!g.shot&&dist(v,g.player)<650)g.audio.play('growl');return v;}
 export function spawnWolf(g,x,y){return spawnEnemy(g,'wolf',x,y);}
@@ -32,7 +33,7 @@ export function updateCreatures(g,dt){const p=g.player,w=g.world,ph=phase(g.time
  if(v.state==='dead')continue;
  move(g,v,v.kx,v.ky,Math.hypot(v.kx,v.ky),dt);v.kx*=Math.exp(-dt*12);v.ky*=Math.exp(-dt*12);
  const d=dist(v,p);if(s.boss&&!v.noticed&&d<470){v.noticed=true;g.announce(s.name.toUpperCase(),v.kind==='alpha'?'The pale mane calls the pack.':'The stones remember. Watch the ground.');g.audio.play('roar');}
- let fear=null;if(v.kind==='wolf'||v.kind==='alpha')for(const light of [{...w.camp,on:w.camp.lit,r:215},{...p,on:p.torchOn,r:155}])if(light.on&&dist(v,light)<light.r){fear=light;break;}
+ let fear=null;if(v.kind==='wolf'||v.kind==='alpha')for(const light of [{...w.camp,on:w.camp.lit,r:215},{...p,on:p.torchOn,r:155},...w.structures.filter(s=>s.kind==='fieldCampfire').map(s=>({...s,on:s.lit,r:215}))])if(light.on&&dist(v,light)<light.r){fear=light;break;}
  const leaveDay=(v.kind==='wolf'||v.kind==='alpha')&&!ph.night;
  const fleeing=fear||((v.hp<s.hp*.23)&&v.kind!=='bear'&&v.kind!=='guardian')||leaveDay;
  if(fleeing){if(hunting(v))hunters--;v.state='flee';move(g,v,v.x-(fear||p).x,v.y-(fear||p).y,95,dt);continue;}

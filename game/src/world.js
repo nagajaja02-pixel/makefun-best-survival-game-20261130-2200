@@ -1,3 +1,4 @@
+import {buildingBlocks} from './building.js';
 import {startEffect} from './survival.js';
 import {FACILITIES,facilityPoint} from './facilities.js';
 import {WORLD,rng,dist} from './config.js';
@@ -15,7 +16,7 @@ export function inPool(w,x,y){return w.pools.some(p=>Math.hypot((x-p.x)/p.rx,(y-
 export function createWorld(seed){
  const r=rng(seed),camp={x:1400,y:1460,lit:true,wet:0},lake={x:1810,y:1050,rx:235,ry:155},shrine={x:905,y:930};
  const coastPhase=r()*Math.PI*2;
- const world={seed,coastPhase,camp,lake,shrine,facilities:[],stash:{},nodes:[],grass:[],coast:[],clouds:[],shelter:false,pyre:false,pyreLit:false,rain:false,weatherTime:55,rng:r};
+ const world={seed,coastPhase,camp,lake,shrine,facilities:[],structures:[],stash:{},nodes:[],grass:[],coast:[],clouds:[],shelter:false,pyre:false,pyreLit:false,rain:false,weatherTime:55,rng:r};
  for(let i=0;i<96;i++){let a=i/96*Math.PI*2,rad=1+.035*Math.sin(a*7+coastPhase)+.025*Math.cos(a*11-coastPhase);world.coast.push({x:1400+Math.cos(a)*1260*rad,y:1400+Math.sin(a)*1180*rad});}
  // Four contiguous inland quadrants; the lake never reaches a dividing corridor.
  world.divideX=1530+r()*90;world.divideY=1200+r()*65;
@@ -56,7 +57,7 @@ export function createWorld(seed){
 }
 export function onLand(w,x,y,margin=0){const nx=(x-1400)/1260,ny=(y-1400)/1180,a=Math.atan2(ny,nx);const edge=1+.035*Math.sin(a*7+w.coastPhase)+.025*Math.cos(a*11-w.coastPhase);return Math.hypot(nx,ny)<edge-(margin+12)/1180&&!inLake(w,x,y,margin?12:0);}
 export function inLake(w,x,y,m=0){return Math.hypot((x-w.lake.x)/(w.lake.rx+m),(y-w.lake.y)/(w.lake.ry+m))<1;}
-export function solid(w,x,y){return !onLand(w,x,y,24)||w.nodes.some(n=>n.stock>0&&RESOURCES[n.type].solid&&Math.hypot(n.x-x,n.y-y)<(n.type==='tree'?19:24));}
+export function solid(w,x,y){return buildingBlocks(w,x,y)||!onLand(w,x,y,24)||w.nodes.some(n=>n.stock>0&&RESOURCES[n.type].solid&&Math.hypot(n.x-x,n.y-y)<(n.type==='tree'?19:24));}
 export function nearest(w,p){let best=null,d=87;for(const n of w.nodes){const nd=dist(n,p);if(n.stock>0&&nd<d){best=n;d=nd;}}return best;}
 export function updateWorld(g,dt){const w=g.world;w.weatherTime-=dt;if(w.weatherTime<=0){w.rain=!w.rain;w.weatherTime=w.rain?22+w.rng()*17:55+w.rng()*65;if(w.rain)g.announce('RAIN ON THE WIND','A roof keeps your fire alive');}if(w.rain&&w.camp.lit&&!w.shelter){w.camp.wet+=dt;if(w.camp.wet>18){w.camp.lit=false;g.toast('The rain doused your fire. E nearby to relight.');}}else w.camp.wet=Math.max(0,w.camp.wet-dt*2);for(const n of w.nodes)if(n.stock<=0){n.regrow+=dt;if(n.regrow>RESOURCES[n.type].regrow){n.stock=n.max;n.regrow=0;}}for(const c of w.clouds){c.x+=dt*8;if(c.x>WORLD+300)c.x=-300;}}
 
