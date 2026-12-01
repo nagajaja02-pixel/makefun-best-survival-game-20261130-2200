@@ -1,3 +1,4 @@
+import {isEvent} from './events.js';
 import {buildingWarm} from './building.js';
 import {clamp,dist,phase} from './config.js';
 // Timers never stack: renewed exposure refreshes one bounded condition.
@@ -35,6 +36,6 @@ export function updateSurvival(g,dt){if(g.messageTime<=0&&g.survivalMessages?.le
  for(const id of Object.keys(s)){s[id]=Math.max(0,s[id]-dt);if(!s[id]){delete s[id];feedback(g,EFFECTS[id].name+' ended.',EFFECTS[id].color);}}
  const shelter=w.shelter&&dist(p,{x:w.camp.x-105,y:w.camp.y-35})<86,fire=w.camp.lit&&dist(p,w.camp)<150,warm=buildingWarm(w,p)||fire||shelter||p.torchOn||!!s.warming,cold=!warm&&(w.rain||ph.night);
  p.coldExposure=cold?p.coldExposure+dt:0;if(warm)clearEffect(g,'chilled','Chill cleared. Warm and sheltered.');else if(p.coldExposure>10)startEffect(g,'chilled',20,(w.rain?'Rain':'Night air')+' caused chill. Fire, torch, shelter or warm food clears it.');
- return{warm,cold,hot:!ph.night&&!w.rain&&ph.part>.25&&ph.part<.75,stamina:(s.chilled?.65:1)*(s.vigor?1.4:1),warmthLoss:(s.chilled?1.35:1)*(s.warming?.3:1),health:(s.remedy?3:0)-(s.bleeding?.35:0)-(s.poison?.3:0),staminaLoss:s.poison?2:0};
+ return{warm,cold,hot:!ph.night&&!w.rain&&ph.part>.25&&ph.part<.75,stamina:(s.chilled?.65:1)*(s.vigor?1.4:1),warmthLoss:(s.chilled?1.35:1)*(s.warming?.3:1)*(isEvent(g,'heavyStorm')?1.45:1),health:(s.remedy?3:0)-(s.bleeding?.35:0)-(s.poison?.3:0),staminaLoss:s.poison?2:0};
 }
 export const statusSnapshot=p=>Object.fromEntries(Object.entries(p.statuses).map(([id,seconds])=>[id,{name:EFFECTS[id].name,seconds}]));

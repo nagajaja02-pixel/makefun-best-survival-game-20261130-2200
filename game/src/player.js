@@ -1,3 +1,4 @@
+import {interactEvent} from './events.js';
 import {sheltered,interactStructure} from './building.js';
 import {heavyHit,useMedicine,MEDICINES,cookedFood,cycleFood,eatFood,drink,updateSurvival} from './survival.js';
 import {clamp,dist,phase} from './config.js';
@@ -20,7 +21,8 @@ export function updatePlayer(g,dt){const p=g.player,i=g.input,w=g.world;p.invuln
  if(p.hunger===0)p.hp-=dt*2;if(p.thirst===0)p.hp-=dt*.6;if(p.warmth===0)p.hp-=dt*.6;if(resting&&p.hunger>15)p.hp=clamp(p.hp+dt*(advancedRest?7:3.5),0,100);
  for(const item of MEDICINES)if(i.pressed.has(item.key))useMedicine(g,item.id);
  p.target=nearest(w,p);const acting=i.keys.has('e')||i.keys.has(' ')||i.action||(!i.touch&&i.pointer.down&&!g.uiClick);
- if(interactStructure(g,dt,(i.keys.has('e')||i.action)&&!g.uiClick,moving))p.progress=0;
+ if(interactEvent(g,dt,acting&&!g.uiClick,moving))p.progress=0;
+ else if(interactStructure(g,dt,(i.keys.has('e')||i.action)&&!g.uiClick,moving))p.progress=0;
  else if(drink(g,dt,acting,moving))p.target=null;
  else if(acting&&p.slot===2&&p.inv.berries>0&&g.eatCooldown<=0)eatFood(g,'berries');
  else if(acting&&p.slot===3&&(p.inv.food||p.inv.heartyMeal||p.inv.berryStew)&&g.eatCooldown<=0)eatFood(g,cookedFood(p));

@@ -1,3 +1,4 @@
+import {isEvent} from './events.js';
 import {buildingBlocks} from './building.js';
 import {startEffect} from './survival.js';
 import {FACILITIES,facilityPoint} from './facilities.js';
@@ -59,7 +60,7 @@ export function onLand(w,x,y,margin=0){const nx=(x-1400)/1260,ny=(y-1400)/1180,a
 export function inLake(w,x,y,m=0){return Math.hypot((x-w.lake.x)/(w.lake.rx+m),(y-w.lake.y)/(w.lake.ry+m))<1;}
 export function solid(w,x,y){return buildingBlocks(w,x,y)||!onLand(w,x,y,24)||w.nodes.some(n=>n.stock>0&&RESOURCES[n.type].solid&&Math.hypot(n.x-x,n.y-y)<(n.type==='tree'?19:24));}
 export function nearest(w,p){let best=null,d=87;for(const n of w.nodes){const nd=dist(n,p);if(n.stock>0&&nd<d){best=n;d=nd;}}return best;}
-export function updateWorld(g,dt){const w=g.world;w.weatherTime-=dt;if(w.weatherTime<=0){w.rain=!w.rain;w.weatherTime=w.rain?22+w.rng()*17:55+w.rng()*65;if(w.rain)g.announce('RAIN ON THE WIND','A roof keeps your fire alive');}if(w.rain&&w.camp.lit&&!w.shelter){w.camp.wet+=dt;if(w.camp.wet>18){w.camp.lit=false;g.toast('The rain doused your fire. E nearby to relight.');}}else w.camp.wet=Math.max(0,w.camp.wet-dt*2);for(const n of w.nodes)if(n.stock<=0){n.regrow+=dt;if(n.regrow>RESOURCES[n.type].regrow){n.stock=n.max;n.regrow=0;}}for(const c of w.clouds){c.x+=dt*8;if(c.x>WORLD+300)c.x=-300;}}
+export function updateWorld(g,dt){const w=g.world;if(!isEvent(g,'heavyStorm'))w.weatherTime-=dt;if(w.weatherTime<=0&&!isEvent(g,'heavyStorm')){w.rain=!w.rain;w.weatherTime=w.rain?22+w.rng()*17:55+w.rng()*65;if(w.rain)g.announce('RAIN ON THE WIND','A roof keeps your fire alive');}if(w.rain&&w.camp.lit&&!w.shelter){w.camp.wet+=dt*(isEvent(g,'heavyStorm')?3:1);if(w.camp.wet>18){w.camp.lit=false;g.toast('The rain doused your fire. E nearby to relight.');}}else w.camp.wet=Math.max(0,w.camp.wet-dt*2);for(const n of w.nodes)if(n.stock<=0){n.regrow+=dt;if(n.regrow>RESOURCES[n.type].regrow){n.stock=n.max;n.regrow=0;}}for(const c of w.clouds){c.x+=dt*8;if(c.x>WORLD+300)c.x=-300;}}
 
 // Exposure begins after movement; poison persists on dry ground.
 export function updateExploration(g,dt){

@@ -1,3 +1,4 @@
+import {isEvent} from './events.js';
 import {dist,resourceName} from './config.js';
 import {onLand,inLake,inPool,solid} from './world.js';
 import {FACILITIES,facilityPoint} from './facilities.js';
@@ -53,7 +54,7 @@ export function interactStructure(g,dt,acting,moving){const s=nearStructure(g);f
  if(g.world.rain&&!sheltered(g.world,s,210)){if(g.eatCooldown<=0){g.toast('Build an Advanced Shelter nearby before relighting in rain.');g.eatCooldown=1;}return true;}
  s.relight+=dt;if(s.relight>=1.2){g.player.inv.wood-=2;s.lit=true;s.wet=0;s.relight=0;g.audio.play('craft');g.toast('The field campfire is burning again.');g.eatCooldown=.6;}return true;
 }
-export function updateBuildings(g,dt){for(const s of g.world.structures){if(s.kind==='fieldCampfire'){if(!g.input.keys.has('e')&&!g.input.action)s.relight=0;if(s.lit&&g.world.rain&&!sheltered(g.world,s,210)){s.wet+=dt;if(s.wet>18){s.lit=false;g.toast('A field campfire was doused. Hold E nearby to relight.');}}else s.wet=Math.max(0,s.wet-dt*2);}
+export function updateBuildings(g,dt){for(const s of g.world.structures){if(s.kind==='fieldCampfire'){if(!g.input.keys.has('e')&&!g.input.action)s.relight=0;if(s.lit&&g.world.rain&&!sheltered(g.world,s,210)){s.wet+=dt*(isEvent(g,'heavyStorm')?3:1);if(s.wet>18){s.lit=false;g.toast('A field campfire was doused. Hold E nearby to relight.');}}else s.wet=Math.max(0,s.wet-dt*2);}
  if(s.kind==='spikeTrap'&&s.hits>0){s.cooldown=Math.max(0,s.cooldown-dt);const v=g.wolves.find(v=>v.hp>0&&dist(v,s)<38);if(v&&s.cooldown<=0){s.hits--;s.cooldown=1;strikeEnemy(g,v,35);g.burst(s.x,s.y-12,8,'#e2c38b');if(!s.hits)g.toast('Spike trap worn out. Build a replacement.');}}}
  g.world.structures=g.world.structures.filter(s=>s.kind!=='spikeTrap'||s.hits>0);
 }

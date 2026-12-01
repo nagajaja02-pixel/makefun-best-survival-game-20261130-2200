@@ -1,3 +1,4 @@
+import {eventEnemy,eventLoot,isEvent} from './events.js';
 import {buildingBlocks} from './building.js';
 import {dist,phase} from './config.js';
 import {onLand,inPool,regionAt} from './world.js';
@@ -16,34 +17,34 @@ export function spawnEnemy(g,kind,x,y){const s=ENEMIES[kind];if(!s||g.wolves.len
  const v={kind,x,y,hp:s.hp,maxHp:s.hp,home:{x,y},state:'idle',timer:1,walk:0,face:-1,howl:5,flash:0,kx:0,ky:0,noticed:false};g.wolves.push(v);if(!g.shot&&dist(v,g.player)<650)g.audio.play('growl');return v;}
 export function spawnWolf(g,x,y){return spawnEnemy(g,'wolf',x,y);}
 function move(g,v,dx,dy,speed,dt){const len=Math.hypot(dx,dy)||1,s=ENEMIES[v.kind],nx=v.x+dx/len*speed*dt,ny=v.y+dy/len*speed*dt;
- const valid=(x,y)=>safeEnemyPoint(g.world,x,y)&&(!s.region||regionAt(g.world,x,y).id===s.region)&&(v.kind!=='guardian'||dist({x,y},v.home)<250);
+ const valid=(x,y)=>safeEnemyPoint(g.world,x,y)&&(!s.region||regionAt(g.world,x,y).id===s.region)&&(v.kind!=='guardian'||dist({x,y},v.home)<(eventEnemy(g,v).ancient?330:250));
  if(valid(nx,v.y))v.x=nx;if(valid(v.x,ny))v.y=ny;if(dx)v.face=Math.sign(dx);}
 export function strikeEnemy(g,v,damage){if(v.hp<=0)return;const s=ENEMIES[v.kind],p=g.player,d=dist(v,p)||1;v.hp=Math.max(0,v.hp-damage);v.flash=.18;v.kx=(v.x-p.x)/d*240;v.ky=(v.y-p.y)/d*240;v.alert=4;g.float(v.x,v.y-65,String(damage),'#fff2bc');g.burst(v.x,v.y-22,7,s.color);g.audio.play('hit');if(p.axe)g.shake=Math.max(g.shake,4);
- if(v.hp===0){v.state='dead';v.timer=.85;g.audio.play('death');g.burst(v.x,v.y-20,18,s.color);for(const [key,n]of Object.entries(s.loot)){p.inv[key]+=n;p.gathered+=n;g.float(v.x,v.y-85-Object.keys(s.loot).indexOf(key)*22,'+'+n+' '+(key==='relics'?'relic shards':key),s.color);}g.audio.play('pickup');}}
+ if(v.hp===0){v.state='dead';v.timer=.85;g.audio.play('death');g.burst(v.x,v.y-20,18,s.color);for(const [key,n]of Object.entries(s.loot)){p.inv[key]+=n;p.gathered+=n;g.float(v.x,v.y-85-Object.keys(s.loot).indexOf(key)*22,'+'+n+' '+(key==='relics'?'relic shards':key),s.color);}g.audio.play('pickup');eventLoot(g,v);}}
 function populate(g){const w=g.world,p=g.player,ph=phase(g.time);if(g.wolves.length>=6)return;
- const kinds=ph.night?['bear',...(ph.fullDays>=1?['guardian','alpha']:[]),'wolf','wolf']:['boar','boar','bear',...(ph.fullDays>=1?['guardian']:[])];
+ const kinds=isEvent(g,'bloodMoon')?['wolf','wolf','alpha','guardian','bear']:ph.night?['bear',...(ph.fullDays>=1?['guardian','alpha']:[]),'wolf','wolf']:['boar','boar','bear',...(ph.fullDays>=1?['guardian']:[])];
  // Prefer missing regional species; failed samples leave the cap free for wolves.
  for(const kind of [...new Set(kinds)]){if(kind!=='wolf'&&g.wolves.some(v=>v.kind===kind&&v.hp>0))continue;for(let i=0;i<30;i++){const a=w.rng()*Math.PI*2,r=340+w.rng()*270;let x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r;
  if(kind==='guardian'){const sites=w.nodes.filter(n=>n.type==='relic'&&dist(n,p)>300&&dist(n,p)<780);if(!sites.length)break;const site=sites[Math.floor(w.rng()*sites.length)];x=site.x+Math.cos(a)*65;y=site.y+Math.sin(a)*65;}
  if(spawnEnemy(g,kind,x,y))return;}}
 }
-export function updateCreatures(g,dt){const p=g.player,w=g.world,ph=phase(g.time);g.spawnTimer-=dt;if(g.spawnTimer<=0){populate(g);g.spawnTimer=ph.night?8:5;}
+export function updateCreatures(g,dt){const p=g.player,w=g.world,ph=phase(g.time);g.spawnTimer-=dt;if(g.spawnTimer<=0){populate(g);g.spawnTimer=isEvent(g,'bloodMoon')?4:ph.night?8:5;}
  let hunters=g.wolves.filter(v=>v.hp>0&&hunting(v)).length;
- for(const v of g.wolves){const s=ENEMIES[v.kind];v.timer-=dt;v.flash=Math.max(0,v.flash-dt);v.alert=Math.max(0,(v.alert||0)-dt);v.walk+=dt*(hunting(v)?8:3);v.howl-=dt;
+ for(const v of g.wolves){const base=ENEMIES[v.kind],fx=eventEnemy(g,v),s={...base,speed:base.speed*fx.speed,damage:Math.round(base.damage*fx.damage),detect:base.detect*fx.detect};v.timer-=dt;v.flash=Math.max(0,v.flash-dt);v.alert=Math.max(0,(v.alert||0)-dt);v.walk+=dt*(hunting(v)?8:3);v.howl-=dt;
  if(v.state==='dead')continue;
  move(g,v,v.kx,v.ky,Math.hypot(v.kx,v.ky),dt);v.kx*=Math.exp(-dt*12);v.ky*=Math.exp(-dt*12);
  const d=dist(v,p);if(s.boss&&!v.noticed&&d<470){v.noticed=true;g.announce(s.name.toUpperCase(),v.kind==='alpha'?'The pale mane calls the pack.':'The stones remember. Watch the ground.');g.audio.play('roar');}
- let fear=null;if(v.kind==='wolf'||v.kind==='alpha')for(const light of [{...w.camp,on:w.camp.lit,r:215},{...p,on:p.torchOn,r:155},...w.structures.filter(s=>s.kind==='fieldCampfire').map(s=>({...s,on:s.lit,r:215}))])if(light.on&&dist(v,light)<light.r){fear=light;break;}
- const leaveDay=(v.kind==='wolf'||v.kind==='alpha')&&!ph.night;
- const fleeing=fear||((v.hp<s.hp*.23)&&v.kind!=='bear'&&v.kind!=='guardian')||leaveDay;
+ let fear=null;if(v.kind==='wolf'||v.kind==='alpha')for(const light of [{...w.camp,on:w.camp.lit,r:215},{...p,on:p.torchOn,r:155},...w.structures.filter(s=>s.kind==='fieldCampfire').map(s=>({...s,on:s.lit,r:215}))])if(light.on&&dist(v,light)<light.r*fx.fear){fear=light;break;}
+ const leaveDay=(v.kind==='wolf'||v.kind==='alpha')&&!ph.night&&!fx.hunt;
+ v.driven=Math.max(0,(v.driven||0)-dt);const fleeing=v.driven>0||fear||((v.hp<s.hp*.23)&&v.kind!=='bear'&&v.kind!=='guardian')||leaveDay;
  if(fleeing){if(hunting(v))hunters--;v.state='flee';move(g,v,v.x-(fear||p).x,v.y-(fear||p).y,95,dt);continue;}
  if(v.state==='flee'){v.state='idle';v.timer=0;}
  if(v.kind==='alpha'&&v.howl<=0&&d<450){g.audio.play('howl');g.float(v.x,v.y-90,'PACK HOWL','#e8ddbc');v.howl=12;for(const wolf of g.wolves)if(wolf.kind==='wolf'&&wolf.hp>0&&dist(v,wolf)<520)wolf.alert=8;}
  if(v.state==='windup'){if(v.timer<=0){if(v.kind==='boar'){v.state='charge';v.timer=.7;v.connected=false;}else{if(dist(v.kind==='guardian'?v.aim:v,p)<(v.kind==='guardian'?105:s.reach+14)){hurt(g,s.damage,v.kind);if(s.damage>=30)g.shake=16;}if(v.kind==='guardian'){g.burst(v.aim.x,v.aim.y,22,s.color);g.shake=Math.max(g.shake,8);g.audio.play('slam');}v.state='retreat';v.timer=s.recover;}}continue;}
  if(v.state==='charge'){move(g,v,v.aim.x,v.aim.y,285,dt);if(!v.connected&&dist(v,p)<45){hurt(g,s.damage,v.kind);v.connected=true;}if(v.timer<=0){v.state='retreat';v.timer=s.recover;}continue;}
  if(v.state==='retreat'){move(g,v,v.x-p.x,v.y-p.y,s.speed*.65,dt);if(v.timer<=0){v.state='chase';}continue;}
- if(v.state==='chase'){if(d>550||dist(v,v.home)>(v.kind==='guardian'?240:650)){v.state='idle';hunters--;v.timer=0;continue;}if(d<s.reach){v.state='windup';v.timer=s.wind;v.aim=v.kind==='boar'?{x:p.x-v.x,y:p.y-v.y}:{x:p.x,y:p.y};g.audio.play('growl');}else move(g,v,p.x-v.x,p.y-v.y,s.speed,dt);continue;}
- if((d<s.detect||v.alert>0)&&hunters<3){v.state='chase';hunters++;g.audio.play('growl');continue;}
+ if(v.state==='chase'){if(!fx.hunt&&(d>550||dist(v,v.home)>(v.kind==='guardian'?(fx.ancient?320:240):650))){v.state='idle';hunters--;v.timer=0;continue;}if(d<s.reach){v.state='windup';v.timer=s.wind;v.aim=v.kind==='boar'?{x:p.x-v.x,y:p.y-v.y}:{x:p.x,y:p.y};g.audio.play('growl');}else move(g,v,p.x-v.x,p.y-v.y,s.speed,dt);continue;}
+ if((d<s.detect||v.alert>0||fx.hunt)&&hunters<3){v.state='chase';hunters++;g.audio.play('growl');continue;}
  if(v.timer<=0){const a=w.rng()*Math.PI*2,r=40+w.rng()*90;v.goal={x:v.home.x+Math.cos(a)*r,y:v.home.y+Math.sin(a)*r};v.timer=3+w.rng()*4;v.state=v.state==='graze'?'patrol':'graze';}
  if(v.goal&&v.state==='patrol'&&dist(v,v.goal)>12)move(g,v,v.goal.x-v.x,v.goal.y-v.y,s.speed*.35,dt);
  }
