@@ -50,18 +50,22 @@ export function createWorld(seed){
   const type=id==='forest'?(v<.69?'tree':v<.87?'bush':'rock'):id==='swamp'?(v<.42?'herb':v<.58?'medicine':v<.78?'tree':'bush'):id==='highlands'?(v<.44?'iron':v<.85?'rock':'tree'):(v<.58?'relic':v<.88?'rock':'tree');
   if(world.nodes.every(n=>dist(n,{x,y})>78))add(type,x,y);
  }
- [['tree',1240,1380],['tree',1160,1510],['tree',1550,1310],['tree',1600,1540],['rock',1515,1565],['rock',1285,1640],['bush',1310,1515],['bush',1590,1645],['tree',1080,1310],['tree',1730,1490],['tree',1690,1750],['tree',1190,1760]].forEach(v=>add(...v));
+ const campNodes=new Set();
+ [['tree',1240,1380],['tree',1160,1510],['tree',1550,1310],['tree',1600,1540],['rock',1515,1565],['rock',1285,1640],['bush',1310,1515],['bush',1590,1645],['tree',1080,1310],['tree',1730,1490],['tree',1690,1750],['tree',1190,1760]].forEach(v=>{add(...v);campNodes.add(world.nodes[world.nodes.length-1]);});
  for(let i=0;i<3800;i++){let x=r()*WORLD,y=r()*WORLD;if(onLand(world,x,y))world.grass.push({x,y,v:r(),s:r(),region:regionAt(world,x,y).id});}
  for(let i=0;i<9;i++)world.clouds.push({x:r()*WORLD,y:r()*WORLD,s:90+r()*180});
- // Reserve the five fixed building footprints, including their approaches.
- world.nodes=world.nodes.filter(n=>Object.keys(FACILITIES).every(k=>dist(n,facilityPoint(world,k))>82));
+ // Reserve facility approaches in the procedural scatter; keep all twelve camp resources.
+ world.nodes=world.nodes.filter(n=>campNodes.has(n)||Object.keys(FACILITIES).every(k=>dist(n,facilityPoint(world,k))>82));
  return world;
 }
 export function onLand(w,x,y,margin=0){const nx=(x-1400)/1260,ny=(y-1400)/1180,a=Math.atan2(ny,nx);const edge=1+.035*Math.sin(a*7+w.coastPhase)+.025*Math.cos(a*11-w.coastPhase);return Math.hypot(nx,ny)<edge-(margin+12)/1180&&!inLake(w,x,y,margin?12:0);}
 export function inLake(w,x,y,m=0){return Math.hypot((x-w.lake.x)/(w.lake.rx+m),(y-w.lake.y)/(w.lake.ry+m))<1;}
 export function solid(w,x,y){return buildingBlocks(w,x,y)||!onLand(w,x,y,24)||w.nodes.some(n=>n.stock>0&&RESOURCES[n.type].solid&&Math.hypot(n.x-x,n.y-y)<(n.type==='tree'?19:24));}
 export function nearest(w,p){let best=null,d=87;for(const n of w.nodes){const nd=dist(n,p);if(n.stock>0&&nd<d){best=n;d=nd;}}return best;}
-export function updateWorld(g,dt){const w=g.world;if(!isEvent(g,'heavyStorm'))w.weatherTime-=dt;if(w.weatherTime<=0&&!isEvent(g,'heavyStorm')){w.rain=!w.rain;w.weatherTime=w.rain?22+w.rng()*17:55+w.rng()*65;if(w.rain)g.announce('RAIN ON THE WIND','A roof keeps your fire alive');}if(w.rain&&w.camp.lit&&!w.shelter){w.camp.wet+=dt*(isEvent(g,'heavyStorm')?3:1);if(w.camp.wet>18){w.camp.lit=false;g.toast('The rain doused your fire. E nearby to relight.');}}else w.camp.wet=Math.max(0,w.camp.wet-dt*2);for(const n of w.nodes)if(n.stock<=0){n.regrow+=dt;if(n.regrow>RESOURCES[n.type].regrow){n.stock=n.max;n.regrow=0;}}for(const c of w.clouds){c.x+=dt*8;if(c.x>WORLD+300)c.x=-300;}}
+export function updateWorld(g,dt){const w=g.world;
+ // Cosmetic randomness stays separate from the seeded world and event rolls.
+ w.moteClock=(w.moteClock||0)-dt;if(w.moteClock<=0){w.moteClock=.22;const x=g.camera.x+(Math.random()-.5)*g.width/g.zoom,y=g.camera.y+(Math.random()-.5)*g.height/g.zoom,r=regionAt(w,x,y).id;if(onLand(w,x,y)){if(isEvent(g,'bloodMoon'))g.mote(x,y,'ash');else if(g.time%135>=90&&r!=='highlands')g.mote(x,y,'firefly');else if(r==='forest')g.mote(x,y,'leaf');}}
+ if(!isEvent(g,'heavyStorm'))w.weatherTime-=dt;if(w.weatherTime<=0&&!isEvent(g,'heavyStorm')){w.rain=!w.rain;w.weatherTime=w.rain?22+w.rng()*17:55+w.rng()*65;if(w.rain)g.announce('RAIN ON THE WIND','A roof keeps your fire alive');}if(w.rain&&w.camp.lit&&!w.shelter){w.camp.wet+=dt*(isEvent(g,'heavyStorm')?3:1);if(w.camp.wet>18){w.camp.lit=false;g.toast('The rain doused your fire. E nearby to relight.');}}else w.camp.wet=Math.max(0,w.camp.wet-dt*2);for(const n of w.nodes)if(n.stock<=0){n.regrow+=dt;if(n.regrow>RESOURCES[n.type].regrow){n.stock=n.max;n.regrow=0;}}for(const c of w.clouds){c.x+=dt*8;if(c.x>WORLD+300)c.x=-300;}}
 
 // Exposure begins after movement; poison persists on dry ground.
 export function updateExploration(g,dt){

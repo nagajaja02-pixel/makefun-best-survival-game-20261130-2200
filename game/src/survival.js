@@ -26,12 +26,12 @@ export function useMedicine(g,id){const p=g.player;if(g.mode!=='play'||g.paused|
 }
 export const cookedFood=p=>p.inv[p.foodChoice]>0?p.foodChoice:['heartyMeal','berryStew','food'].find(id=>p.inv[id]>0)||'food';
 export function cycleFood(g){const p=g.player,foods=['food','heartyMeal','berryStew'].filter(id=>p.inv[id]>0);if(!foods.length)return;p.foodChoice=foods[(foods.indexOf(cookedFood(p))+1)%foods.length];g.toast(({food:'Roasted berries',heartyMeal:'Hearty meal',berryStew:'Berry stew'})[p.foodChoice]+' selected. Hold action to eat.');}
-export function eatFood(g,id){const p=g.player,value=id==='berries'?14:id==='heartyMeal'?80:id==='berryStew'?68:48;if(!(p.inv[id]>0))return;p.inv[id]--;p.hunger=clamp(p.hunger+value,0,100);p.thirst=clamp(p.thirst+(id==='berries'?5:id==='berryStew'?18:10),0,100);g.eatCooldown=.6;g.float(p.x,p.y-40,'+'+value+' hunger · thirst restored','#efbd62');g.audio.play('pickup');
+export function eatFood(g,id){const p=g.player,value=id==='berries'?14:id==='heartyMeal'?80:id==='berryStew'?68:48;if(!(p.inv[id]>0))return;p.inv[id]--;p.hunger=clamp(p.hunger+value,0,100);p.thirst=clamp(p.thirst+(id==='berries'?5:id==='berryStew'?18:10),0,100);g.eatCooldown=.6;g.float(p.x,p.y-40,'+'+value+' hunger · thirst restored','#efbd62');g.audio.play('eat');
  if(id==='heartyMeal'){startEffect(g,'vigor',60,'Hearty meal: well fed for 60s. Stamina recovers faster.');startEffect(g,'warming',60,'Warm meal: warming for 60s. Warmth loss slows; chill clears.');}
  if(id==='berryStew')startEffect(g,'warming',60,'Berry stew: warming for 60s. Warmth loss slows; chill clears.');
 }
 export function lakeEdge(w,p){const l=w.lake;return Math.hypot((p.x-l.x)/l.rx,(p.y-l.y)/l.ry)>=1&&Math.hypot((p.x-l.x)/(l.rx+65),(p.y-l.y)/(l.ry+65))<1;}
-export function drink(g,dt,acting,moving){const p=g.player;if(!acting||moving||!lakeEdge(g.world,p)||p.thirst>=99.5){p.drinking=0;return false;}p.progress=0;p.drinking+=dt;if(p.drinking>=1.4){p.drinking=0;p.thirst=100;feedback(g,'Fresh lake water. Thirst refilled.','#83b3c9');g.audio.play('pickup');}return true;}
+export function drink(g,dt,acting,moving){const p=g.player;if(!acting||moving||!lakeEdge(g.world,p)||p.thirst>=99.5){p.drinking=0;return false;}p.progress=0;p.drinking+=dt;if(p.drinking>=1.4){p.drinking=0;p.thirst=100;feedback(g,'Fresh lake water. Thirst refilled.','#83b3c9');g.audio.play('drink');}return true;}
 export function updateSurvival(g,dt){if(g.messageTime<=0&&g.survivalMessages?.length)g.toast(g.survivalMessages.shift());const p=g.player,w=g.world,ph=phase(g.time),s=p.statuses;
  for(const id of Object.keys(s)){s[id]=Math.max(0,s[id]-dt);if(!s[id]){delete s[id];feedback(g,EFFECTS[id].name+' ended.',EFFECTS[id].color);}}
  const shelter=w.shelter&&dist(p,{x:w.camp.x-105,y:w.camp.y-35})<86,fire=w.camp.lit&&dist(p,w.camp)<150,warm=buildingWarm(w,p)||fire||shelter||p.torchOn||!!s.warming,cold=!warm&&(w.rain||ph.night);

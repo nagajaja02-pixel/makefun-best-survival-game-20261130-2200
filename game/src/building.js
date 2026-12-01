@@ -44,7 +44,7 @@ export function placeBuilding(g){if(!g.buildKind)return;const kind=g.buildKind,p
  for(const [key,n]of Object.entries(BUILDINGS[kind].cost))g.player.inv[key]-=n;
  const s={version:1,kind,x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10};
  if(kind==='fieldCampfire')Object.assign(s,{lit:true,wet:0,relight:0});if(kind==='spikeTrap')Object.assign(s,{hits:6,cooldown:0});if(kind==='storageCache')s.stash={};
- g.world.structures.push(s);checkProgression(g);g.burst(s.x,s.y-20,16,'#efbd62');g.audio.play('craft');g.toast(BUILDINGS[kind].name+' built.');g.building=false;g.buildKind=null;g.input.action=false;g.input.pointer.down=false;return true;
+ g.world.structures.push(s);checkProgression(g);g.burst(s.x,s.y-20,16,'#efbd62');g.audio.play('build');g.toast(BUILDINGS[kind].name+' built.');g.building=false;g.buildKind=null;g.input.action=false;g.input.pointer.down=false;return true;
 }
 // While placing on touch, only the builder moves. Time, enemies and survival wait.
 export function moveBuilder(g,dt){if(!g.buildKind||(!g.mobile&&!g.input.touch))return;const i=g.input,p=g.player;let dx=i.stick.x+((i.keys.has('d')||i.keys.has('arrowright'))?1:0)-((i.keys.has('a')||i.keys.has('arrowleft'))?1:0),dy=i.stick.y+((i.keys.has('s')||i.keys.has('arrowdown'))?1:0)-((i.keys.has('w')||i.keys.has('arrowup'))?1:0),len=Math.hypot(dx,dy);if(len<.08)return;dx/=Math.max(1,len);dy/=Math.max(1,len);g.buildDirection={x:dx/(Math.hypot(dx,dy)||1),y:dy/(Math.hypot(dx,dy)||1)};if(!solid(g.world,p.x+dx*135*dt,p.y))p.x+=dx*135*dt;if(!solid(g.world,p.x,p.y+dy*135*dt))p.y+=dy*135*dt;if(dx)p.face=Math.sign(dx);p.walk+=dt*9;g.camera.x=p.x;g.camera.y=p.y-45;}

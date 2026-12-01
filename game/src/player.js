@@ -7,7 +7,7 @@ import {solid,nearest,RESOURCES} from './world.js';
 import {weapon,attackEnemy,absorb,wear} from './equipment.js';
 import {nearFacility,interactFacility} from './facilities.js';
 export function createPlayer(){return{x:1390,y:1560,hp:100,hunger:88,thirst:94,statuses:{},coldExposure:0,drinking:0,stamina:100,warmth:100,inv:{wood:0,stone:0,berries:2,food:0,herbs:0,medicine:0,bandage:0,antidote:0,herbalRemedy:0,iron:0,relics:0,hide:0,ingots:0,arrows:0,heartyMeal:0,berryStew:0},equipment:{weapon:null,armor:null},gear:{},axe:false,torch:false,torchOn:false,slot:0,progress:0,target:null,attack:0,invuln:0,walk:0,face:1,gathered:0};}
-export function hurt(g,n,kind){const p=g.player;if(p.invuln>0)return;n=absorb(g,n);p.hp=clamp(p.hp-n,0,100);p.invuln=1.2;g.shake=10;g.audio.play('bite');heavyHit(g,kind);g.float(p.x,p.y-45,'−'+n+' health','#e9917d');}
+export function hurt(g,n,kind){const p=g.player;if(p.invuln>0)return;n=absorb(g,n);p.hp=clamp(p.hp-n,0,100);p.invuln=1.2;g.shake=4;g.audio.play('hurt');heavyHit(g,kind);g.float(p.x,p.y-45,'−'+n+' health','#e9917d');}
 export function updatePlayer(g,dt){const p=g.player,i=g.input,w=g.world;p.invuln=Math.max(0,p.invuln-dt);p.attack=Math.max(0,p.attack-dt);
  for(let n=1;n<=5;n++)if(i.pressed.has(String(n)))p.slot=n-1;
  if(i.pressed.has('f'))cycleFood(g);
