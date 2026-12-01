@@ -1,3 +1,4 @@
+import {checkProgression} from './progression.js';
 import {dist,resourceName} from './config.js';
 import {GEAR} from './equipment.js';
 import {onLand,inPool} from './world.js';
@@ -15,7 +16,7 @@ export const facilityPoint=(w,kind)=>({x:w.camp.x+FACILITIES[kind].dx,y:w.camp.y
 export const hasFacility=(g,kind)=>g.world.facilities.some(f=>f.kind===kind)&&g.world.facilities.some(f=>dist(f,g.player)<520);
 export function nearFacility(g){return g.world.facilities.filter(f=>dist(f,g.player)<82).sort((a,b)=>dist(a,g.player)-dist(b,g.player))[0];}
 export function buildFacility(g,kind){const pos=facilityPoint(g.world,kind);if(!onLand(g.world,pos.x,pos.y,65)||inPool(g.world,pos.x,pos.y))return false;g.world.facilities.push({kind,...pos});return true;}
-export function feedback(g,f,message){g.audio.play('craft');g.burst(f.x,f.y-25,18,'#efbd62');g.toast(message);}
+export function feedback(g,f,message){checkProgression(g);g.audio.play('craft');g.burst(f.x,f.y-25,18,'#efbd62');g.toast(message);}
 export function repair(g,f){const p=g.player,items=Object.values(p.equipment).filter(id=>id&&p.gear[id].durability<GEAR[id].durability);if(!items.length){g.toast('Equipped gear is already fully repaired.');return;}if(p.inv.wood<2||p.inv.stone<2){g.toast('Repairs need 2 wood + 2 stone.');return;}p.inv.wood-=2;p.inv.stone-=2;for(const id of items)p.gear[id].durability=GEAR[id].durability;feedback(g,f,'Equipped gear fully repaired.');}
 export function interactFacility(g,f){if(f.kind==='furnace'){if(!hasFacility(g,'workbench')){g.toast('A nearby Workbench is required.');return;}const p=g.player;if(p.inv.iron<2||p.inv.wood<1){g.toast('Smelting needs 2 iron ore + 1 wood.');return;}p.inv.iron-=2;p.inv.wood--;p.inv.ingots++;feedback(g,f,'Smelted 1 iron ingot.');}
  else if(f.kind==='repairStation')repair(g,f);

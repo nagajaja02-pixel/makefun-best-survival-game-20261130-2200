@@ -6,7 +6,7 @@ export const RECIPES=[
 {id:'torch',name:'Pitch torch',category:'Tools',tier:1,sub:'Warmth. Light. Safer nights.',cost:{wood:4,stone:1},key:'2'},
 {id:'shelter',name:'Rain shelter',category:'Camp',tier:1,sub:'Rest, heal & protect your fire',cost:{wood:14,stone:5},key:'3'},
 {id:'food',name:'Roasted berries',category:'Food',tier:1,sub:'3 berries → 48 hunger',cost:{berries:3},key:'4'},
-{id:'pyre',name:'Signal Pyre',category:'Camp',tier:1,sub:'Light after five full days',cost:{wood:40,stone:22},key:'5'},
+{id:'pyre',name:'Signal Tower',category:'Camp',tier:3,sub:'Chapter Three · prepare a beacon for rescue',cost:{wood:28,stone:16,ingots:4,relics:3},requires:['workbench','furnace'],key:'5'},
 {id:'stoneSpear',name:'Stone Spear',category:'Weapons',tier:1,sub:'28 damage · longest early melee reach.',cost:{wood:5,stone:4}},
 {id:'bow',name:'Hunting Bow',category:'Weapons',tier:2,sub:'Aim at the nearest foe · consumes arrows.',cost:{wood:10,hide:3},requires:['workbench']},
 {id:'arrows',name:'Arrows ×12',category:'Weapons',tier:2,sub:'A bundle of twelve stone-tipped arrows.',cost:{wood:3,stone:2},count:12,requires:['workbench']},

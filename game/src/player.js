@@ -1,3 +1,4 @@
+import {progressionHook,interactTower} from './progression.js';
 import {interactEvent} from './events.js';
 import {sheltered,interactStructure} from './building.js';
 import {heavyHit,useMedicine,MEDICINES,cookedFood,cycleFood,eatFood,drink,updateSurvival} from './survival.js';
@@ -30,8 +31,8 @@ export function updatePlayer(g,dt){const p=g.player,i=g.input,w=g.world;p.invuln
  else if(acting&&p.slot<2){const enemy=g.wolves.filter(v=>v.hp>0&&dist(v,p)<weapon(p).reach).sort((a,b)=>dist(a,p)-dist(b,p))[0];if(enemy){p.progress=0;attackEnemy(g,enemy);}
  else if(nearFacility(g)){p.progress=0;if(g.eatCooldown<=0){interactFacility(g,nearFacility(g));g.eatCooldown=.6;}}
  else if(!w.camp.lit&&dist(p,w.camp)<110){if(w.rain&&!w.shelter)g.toast('Build a shelter before relighting in rain.');else if(p.inv.wood>=2){p.inv.wood-=2;w.camp.lit=true;w.camp.wet=0;g.audio.play('craft');g.toast('The campfire is burning again.');}else g.toast('Relight fire: 2 wood');g.eatCooldown=1;}
- else if(w.pyre&&dist(p,g.pyrePos)<110&&phase(g.time).fullDays>=5){w.pyreLit=true;g.finish(true);}
- else if(p.target&&p.stamina>2){const n=p.target;const resource=RESOURCES[n.type],duration=n.type==='tree'?(weapon(p).chop||resource.duration):resource.duration;p.progress+=dt/duration;p.stamina=clamp(p.stamina-dt*(resource.solid?10:1),0,100);if(p.progress>=1){p.progress=0;n.stock--;const key=resource.key;p.inv[key]=(p.inv[key]||0)+1;p.gathered++;if(n.type==='tree'&&weapon(p).chop)wear(g,p.equipment.weapon);g.float(n.x,n.y-65,'+1 '+key,n.type==='bush'?'#dcb3bf':'#f2db9b');g.burst(n.x,n.y-45,8,n.type==='tree'?'#bdd08d':n.type==='rock'?'#a9b9b4':'#dca0a5');g.audio.play('pickup');if(n.type!=='bush')g.audio.play('chop');}}else p.progress=0;
+ else if(w.pyre&&dist(p,g.pyrePos)<110){interactTower(g,dt);}
+ else if(p.target&&p.stamina>2){const n=p.target;const resource=RESOURCES[n.type],duration=n.type==='tree'?(weapon(p).chop||resource.duration):resource.duration;p.progress+=dt/duration;p.stamina=clamp(p.stamina-dt*(resource.solid?10:1),0,100);if(p.progress>=1){p.progress=0;n.stock--;const key=resource.key;p.inv[key]=(p.inv[key]||0)+1;p.gathered++;progressionHook(g,'gather',n);if(n.type==='tree'&&weapon(p).chop)wear(g,p.equipment.weapon);g.float(n.x,n.y-65,'+1 '+key,n.type==='bush'?'#dcb3bf':'#f2db9b');g.burst(n.x,n.y-45,8,n.type==='tree'?'#bdd08d':n.type==='rock'?'#a9b9b4':'#dca0a5');g.audio.play('pickup');if(n.type!=='bush')g.audio.play('chop');}}else p.progress=0;
  }else p.progress=0;
  if(p.hp<=0){p.hp=0;g.finish(false);}g.eatCooldown=Math.max(0,g.eatCooldown-dt);
 }

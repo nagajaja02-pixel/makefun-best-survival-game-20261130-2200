@@ -34,7 +34,7 @@ function end(g,detail){const e=g.events,a=e.active;if(!a)return;
  if(a.id==='predatorHunt'){reward(g,{hide:2,food:2});for(const v of a.hunters){v.eventHunter=false;if(v.hp>0){v.driven=12;v.state='flee';}}}
  g.eventNotice=0;g.announce(EVENTS[a.id].name.toUpperCase()+' — ENDED',detail||({bloodMoon:'Dawn returns. The wolves lose their crimson courage.',heavyStorm:'The thunder fades. Clear skies return.',lostSupply:'The light fades. The unclaimed supplies are lost.',predatorHunt:'You survived the hunt. +2 hide · +2 food',ancientAwakening:'The ancient glow fades. The guardians grow quiet.'})[a.id]);g.eventNotice=4;e.active=null;e.pending=null;
 }
-export function eventEnemy(g,v){const blood=isEvent(g,'bloodMoon')&&['wolf','alpha'].includes(v.kind),ancient=isEvent(g,'ancientAwakening')&&v.kind==='guardian',hunt=isEvent(g,'predatorHunt')&&v.eventHunter;
+export function eventEnemy(g,v){const blood=isEvent(g,'bloodMoon')&&['wolf','alpha'].includes(v.kind),ancient=isEvent(g,'ancientAwakening')&&v.kind==='guardian',hunt=isEvent(g,'predatorHunt')&&v.eventHunter||v.signalThreat&&g.world.pyreLit&&g.progression?.charge<55;
  return{speed:blood?1.12:ancient?1.2:1,damage:blood?1.15:1,detect:blood?1.6:ancient?1.6:1,fear:blood?.8:1,hunt,ancient};}
 export function eventLoot(g,v){if(isEvent(g,'bloodMoon'))reward(g,v.kind==='guardian'?{relics:1,stone:1}:{food:1,hide:1});if(isEvent(g,'ancientAwakening')&&v.kind==='guardian')reward(g,{relics:2});}
 // Supply opening owns the action while in reach, just like existing facilities.
@@ -66,3 +66,6 @@ export function drawEventWorld(c,g){const a=g.events?.active;if(!a)return;if(a.c
  if(a.id==='ancientAwakening'){c.save();for(const v of [{...g.world.shrine,hp:1},...g.wolves.filter(v=>v.kind==='guardian'&&v.hp>0)]){const glow=c.createRadialGradient(v.x,v.y-45,4,v.x,v.y-45,145);glow.addColorStop(0,'#a4efc747');glow.addColorStop(1,'#a4efc700');c.fillStyle=glow;c.fillRect(v.x-145,v.y-190,290,290);for(let j=0;j<7;j++){c.fillStyle='#c1f4d9aa';c.beginPath();c.arc(v.x+Math.sin(j*13+g.anim*.5)*90,v.y-20-(g.anim*18+j*23)%160,2,0,Math.PI*2);c.fill();}}c.restore();}
 }
 export function drawEventSky(c,g){const a=g.events?.active;if(!a)return;c.save();if(a.id==='bloodMoon'){c.fillStyle='#9b283c24';c.fillRect(0,0,g.width,g.height);}if(a.id==='ancientAwakening'){c.fillStyle='#80d7ad12';c.fillRect(0,0,g.width,g.height);}if(a.flash>0){c.fillStyle='rgba(223,239,249,'+(.48*a.flash/.18)+')';c.fillRect(0,0,g.width,g.height);c.strokeStyle='#e8f7ff';c.lineWidth=3;c.beginPath();const x=g.width*.67;c.moveTo(x,0);c.lineTo(x-22,45);c.lineTo(x+4,39);c.lineTo(x-34,104);c.stroke();}c.restore();}
+
+// The last signal deliberately takes over the event slot using the existing lifecycle.
+export function startFinalAwakening(g){if(g.events.active)end(g,'The last signal stirs the ancient stones.');g.events.forced=null;g.events.ruinsFound=true;start(g,'ancientAwakening');}

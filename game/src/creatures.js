@@ -1,3 +1,4 @@
+import {progressionHook} from './progression.js';
 import {eventEnemy,eventLoot,isEvent} from './events.js';
 import {buildingBlocks} from './building.js';
 import {dist,phase} from './config.js';
@@ -20,7 +21,7 @@ function move(g,v,dx,dy,speed,dt){const len=Math.hypot(dx,dy)||1,s=ENEMIES[v.kin
  const valid=(x,y)=>safeEnemyPoint(g.world,x,y)&&(!s.region||regionAt(g.world,x,y).id===s.region)&&(v.kind!=='guardian'||dist({x,y},v.home)<(eventEnemy(g,v).ancient?330:250));
  if(valid(nx,v.y))v.x=nx;if(valid(v.x,ny))v.y=ny;if(dx)v.face=Math.sign(dx);}
 export function strikeEnemy(g,v,damage){if(v.hp<=0)return;const s=ENEMIES[v.kind],p=g.player,d=dist(v,p)||1;v.hp=Math.max(0,v.hp-damage);v.flash=.18;v.kx=(v.x-p.x)/d*240;v.ky=(v.y-p.y)/d*240;v.alert=4;g.float(v.x,v.y-65,String(damage),'#fff2bc');g.burst(v.x,v.y-22,7,s.color);g.audio.play('hit');if(p.axe)g.shake=Math.max(g.shake,4);
- if(v.hp===0){v.state='dead';v.timer=.85;g.audio.play('death');g.burst(v.x,v.y-20,18,s.color);for(const [key,n]of Object.entries(s.loot)){p.inv[key]+=n;p.gathered+=n;g.float(v.x,v.y-85-Object.keys(s.loot).indexOf(key)*22,'+'+n+' '+(key==='relics'?'relic shards':key),s.color);}g.audio.play('pickup');eventLoot(g,v);}}
+ if(v.hp===0){v.state='dead';v.timer=.85;g.audio.play('death');g.burst(v.x,v.y-20,18,s.color);for(const [key,n]of Object.entries(s.loot)){p.inv[key]+=n;p.gathered+=n;g.float(v.x,v.y-85-Object.keys(s.loot).indexOf(key)*22,'+'+n+' '+(key==='relics'?'relic shards':key),s.color);}g.audio.play('pickup');eventLoot(g,v);progressionHook(g,'kill',v.kind);}}
 function populate(g){const w=g.world,p=g.player,ph=phase(g.time);if(g.wolves.length>=6)return;
  const kinds=isEvent(g,'bloodMoon')?['wolf','wolf','alpha','guardian','bear']:ph.night?['bear',...(ph.fullDays>=1?['guardian','alpha']:[]),'wolf','wolf']:['boar','boar','bear',...(ph.fullDays>=1?['guardian']:[])];
  // Prefer missing regional species; failed samples leave the cap free for wolves.

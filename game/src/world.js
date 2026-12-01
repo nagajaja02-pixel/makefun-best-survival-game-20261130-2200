@@ -1,3 +1,4 @@
+import {checkProgression} from './progression.js';
 import {isEvent} from './events.js';
 import {buildingBlocks} from './building.js';
 import {startEffect} from './survival.js';
@@ -69,8 +70,9 @@ export function updateExploration(g,dt){
  const discover=(name,reward)=>{for(const [key,n]of Object.entries(reward)){p.inv[key]=(p.inv[key]||0)+n;p.gathered+=n;g.float(p.x,p.y-65,'+'+n+' '+key,'#ecd29a');}w.discoveryQueue.push({name,reward});};
  if(!w.discoveredRegions.has(w.currentRegion.id)){w.discoveredRegions.add(w.currentRegion.id);discover(w.currentRegion.name,w.currentRegion.reward);}
  for(const l of w.landmarks)if(!l.discovered&&dist(l,p)<135){l.discovered=true;discover(l.name,l.type==='shrine'?{relics:1}:l.type==='cave'?{iron:2}:l.type==='cache'?{wood:2,berries:2}:{wood:2,stone:1});}
- w.discoveryTime=Math.max(0,(w.discoveryTime||0)-dt);
+ w.discoveryTime=w.discovery?Math.max(0,(w.discoveryTime||0)-dt):0;
  if(!w.discoveryTime&&w.discoveryQueue.length){const d=w.discoveryQueue.shift();w.discovery={name:d.name,detail:Object.entries(d.reward).map(([k,n])=>'+'+n+' '+k).join(' · ')};w.discoveryTime=4;}
+ checkProgression(g);
  const toxic=inPool(w,p.x,p.y);w.poolExposure=toxic?(w.poolExposure||0)+dt:0;w.poolWarning=toxic;
  if(w.poolExposure>2)startEffect(g,'poison',20,'Stagnant swamp water caused poison. Leave the pool; V or tap Antidote to cure. Craft it at camp.');
 }
